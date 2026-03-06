@@ -20,6 +20,7 @@ import anthropic
 
 from agent.config import AgentConfig, load_config
 from agent.models import AgentResponse, SupportTicket, ToolResult
+from agent.observability import trace_agent_run, trace_llm_call, trace_tool_call
 from agent.prompts import PROMPT_VERSION, SYSTEM_PROMPT
 from agent.tools import TOOL_DEFINITIONS, execute_tool
 
@@ -162,6 +163,7 @@ class CustomerSupportAgent:
             extra={"environment": self.config.environment, "model": self.config.main_model},
         )
 
+    @trace_agent_run
     async def process_ticket(self, ticket: SupportTicket) -> AgentResponse:
         """Process a single support ticket through the full agent pipeline.
 
