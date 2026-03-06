@@ -452,6 +452,7 @@ class CustomerSupportAgent:
         # Should not reach here, but satisfy type checker
         raise anthropic.APIError(message="Exhausted retries", request=None, body=None)  # type: ignore[call-arg]
 
+    @trace_tool_call
     async def _execute_tool(
         self, tool_name: str, tool_input: dict[str, Any]
     ) -> ToolResult:
