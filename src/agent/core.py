@@ -392,6 +392,7 @@ class CustomerSupportAgent:
             knowledge_articles,
         )
 
+    @trace_llm_call
     async def _call_anthropic(
         self,
         messages: list[dict[str, Any]],
