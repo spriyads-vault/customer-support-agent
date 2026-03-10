@@ -488,3 +488,50 @@ def _parse_judge_json(text: str) -> dict[str, Any]:
 
     logger.warning("Failed to parse judge response as JSON: %s", text[:200])
     return {"score": 0.5, "reasoning": f"Failed to parse judge response: {text[:100]}"}
+
+
+async def run_all_judges(
+    run_input: dict[str, Any],
+    run_output: dict[str, Any],
+    example: dict[str, Any],
+    config: AgentConfig | None = None,
+) -> list[EvaluationResult]:
+    """Run all three LLM-as-judge evaluators and return combined results.
+
+    Convenience function that runs accuracy, empathy, and completeness
+    judges in sequence and returns a list of all results.
+
+    Args:
+        run_input: The original ticket input dict.
+        run_output: The agent output dict.
+        example: Ground-truth example dict.
+        config: Optional AgentConfig.
+
+    Returns:
+        List of three EvaluationResult objects (accuracy, empathy, completeness).
+    """
+    results = []
+    for judge_fn in [judge_accuracy, judge_empathy, judge_completeness]:
+        result = await judge_fn(run_input, run_output, example, config)
+        results.append(result)
+    return results
+
+
+def run_all_code_evaluators(
+    run_output: dict[str, Any],
+    example: dict[str, Any],
+) -> list[EvaluationResult]:
+    """Run all code-based evaluators and return combined results.
+
+    Convenience function that runs all deterministic evaluators
+    synchronously and returns a list of results.
+
+    Args:
+        run_output: The agent output dict.
+        example: Ground-truth example dict.
+
+    Returns:
+        List of EvaluationResult objects from all code-based evaluators.
+    """
+    evaluators = [intent_match, response_length_check, no_hallucinated_links, escalation_match]
+    return [evaluator(run_output, example) for evaluator in evaluators]
