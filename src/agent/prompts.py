@@ -10,11 +10,22 @@ from __future__ import annotations
 
 __all__ = [
     "PROMPT_VERSION",
+    "PROMPT_CHANGELOG",
     "SYSTEM_PROMPT",
     "JUDGE_SYSTEM_PROMPT",
+    "JUDGE_ACCURACY_PROMPT",
+    "JUDGE_EMPATHY_PROMPT",
+    "JUDGE_COMPLETENESS_PROMPT",
     "PAIRWISE_JUDGE_PROMPT",
     "INSIGHTS_SYSTEM_PROMPT",
+    "get_prompt_metadata",
 ]
+
+# Version history for prompt audit trail
+PROMPT_CHANGELOG: dict[str, str] = {
+    "1.0.0": "Initial prompt set: system prompt, judge prompts, pairwise, insights.",
+}
+"""Mapping of version strings to change descriptions for audit purposes."""
 
 PROMPT_VERSION: str = "1.0.0"
 """Semantic version string for the current prompt set.
@@ -153,3 +164,28 @@ what to add, remove, or change.
 Format your response as JSON:
 {{"root_cause": "<hypothesis>", "suggestion": "<specific fix>"}}
 """
+
+
+def get_prompt_metadata() -> dict[str, str]:
+    """Return metadata about the current prompt set for tracing.
+
+    Used by observability decorators to attach prompt version information
+    to LangSmith traces, enabling correlation between prompt changes and
+    performance metrics.
+
+    Returns:
+        Dict with prompt_version and a list of available prompt names.
+    """
+    return {
+        "prompt_version": PROMPT_VERSION,
+        "prompts": ",".join([
+            "SYSTEM_PROMPT",
+            "JUDGE_SYSTEM_PROMPT",
+            "JUDGE_ACCURACY_PROMPT",
+            "JUDGE_EMPATHY_PROMPT",
+            "JUDGE_COMPLETENESS_PROMPT",
+            "PAIRWISE_JUDGE_PROMPT",
+            "INSIGHTS_SYSTEM_PROMPT",
+        ]),
+        "changelog": PROMPT_CHANGELOG.get(PROMPT_VERSION, ""),
+    }
