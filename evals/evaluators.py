@@ -38,6 +38,8 @@ __all__ = [
     "judge_empathy",
     "judge_completeness",
     "pairwise_compare",
+    "run_all_judges",
+    "run_all_code_evaluators",
 ]
 
 logger = logging.getLogger("customer-support-agent")
