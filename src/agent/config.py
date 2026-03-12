@@ -216,3 +216,68 @@ class _StructuredFormatter(logging.Formatter):
                 log_entry[key] = value
 
         return json.dumps(log_entry)
+
+
+def validate_production_config(config: AgentConfig) -> list[str]:
+    """Validate that a production configuration meets minimum requirements.
+
+    Checks that critical production settings are properly configured,
+    returning a list of warnings for any issues found.
+
+    Args:
+        config: The agent configuration to validate.
+
+    Returns:
+        List of warning strings. Empty list means the config is valid.
+    """
+    warnings: list[str] = []
+
+    if config.environment == "prod":
+        if not config.cache_enabled:
+            warnings.append("Cache is disabled in production -- this may increase latency and cost.")
+        if not config.tracing_enabled:
+            warnings.append("Tracing is disabled in production -- you will have no observability.")
+        if not config.online_evals_enabled:
+            warnings.append("Online evaluations are disabled -- quality monitoring will be blind.")
+        if config.rate_limit_rpm > 100:
+            warnings.append(
+                f"Rate limit of {config.rate_limit_rpm} RPM is very high -- "
+                "ensure your Anthropic quota supports this."
+            )
+        if config.log_level == "DEBUG":
+            warnings.append("DEBUG logging in production can cause performance issues and log volume.")
+        if config.temperature > 0.0:
+            warnings.append(
+                f"Temperature is {config.temperature} -- consider 0.0 for deterministic production responses."
+            )
+
+    return warnings
+
+
+def get_config_summary(config: AgentConfig) -> dict[str, Any]:
+    """Generate a human-readable summary of the current configuration.
+
+    Useful for logging at startup and for inclusion in LangSmith trace
+    metadata to correlate runs with their configuration.
+
+    Args:
+        config: The agent configuration to summarise.
+
+    Returns:
+        Dict with key configuration values suitable for display or logging.
+    """
+    return {
+        "environment": config.environment,
+        "main_model": config.main_model,
+        "judge_model": config.judge_model,
+        "max_tokens": config.max_tokens,
+        "temperature": config.temperature,
+        "rate_limit_rpm": config.rate_limit_rpm,
+        "cache_enabled": config.cache_enabled,
+        "cache_ttl_seconds": config.cache_ttl_seconds,
+        "tracing_enabled": config.tracing_enabled,
+        "tracing_sample_rate": config.tracing_sample_rate,
+        "online_evals_enabled": config.online_evals_enabled,
+        "log_level": config.log_level,
+        "langsmith_project": config.langsmith_project,
+    }
