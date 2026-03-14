@@ -175,6 +175,25 @@ curl http://localhost:8080/health
 # {"status": "healthy", "version": "1.0.0", "environment": "prod"}
 ```
 
+### fly.io
+
+```bash
+# Install flyctl and authenticate
+fly launch --name customer-support-agent
+fly secrets set ANTHROPIC_API_KEY=sk-ant-... LANGSMITH_API_KEY=ls-...
+fly secrets set AGENT_ENVIRONMENT=prod LANGSMITH_PROJECT=customer-support-agent
+fly deploy
+```
+
+### Railway
+
+```bash
+# Connect your GitHub repository in Railway dashboard, then:
+# 1. Add environment variables in the Railway UI
+# 2. Railway auto-detects the Dockerfile and deploys
+# 3. Custom domain and health checks are configured automatically
+```
+
 ## Project Structure
 
 ```
